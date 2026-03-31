@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Touras Security Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:      #050a12;
+  --surface: #0b1220;
+  --card:    #0f1a2e;
+  --border:  #1a2e4a;
+  --border2: #0e3a6e;
+  --cyan:    #00e5ff;
+  --green:   #00ff88;
+  --red:     #ff3355;
+  --amber:   #ffaa00;
+  --purple:  #c560ff;
+  --blue:    #2979ff;
+  --text:    #cfe4ff;
+  --muted:   #4a6a8a;
+  --font-hd: 'Orbitron', monospace;
+  --font-mn: 'Share Tech Mono', monospace;
+  --font-bd: 'Exo 2', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-bd);min-height:100vh;overflow-x:hidden;}
+
+/* ── Scanline overlay ── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,0.015) 2px,rgba(0,229,255,0.015) 4px);
+}
+
+/* ── Grid bg ── */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,0.04) 1px,transparent 1px);
+  background-size:50px 50px;
+}
+
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:0 1.5rem 5rem;}
+
+/* ═══════════════ HEADER ═══════════════ */
+header{
+  position:relative;padding:3rem 1.5rem 0;text-align:center;
+  background:linear-gradient(180deg,rgba(0,229,255,0.06) 0%,transparent 100%);
+  border-bottom:1px solid var(--border2);margin-bottom:0;
+}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:1rem;}
+.logo-hex{
+  width:60px;height:60px;background:var(--cyan);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  display:flex;align-items:center;justify-content:center;
+  animation:pulse-hex 3s ease-in-out infinite;
+}
+.logo-hex span{font-family:var(--font-hd);font-size:18px;font-weight:900;color:#000;}
+@keyframes pulse-hex{0%,100%{box-shadow:0 0 0 0 rgba(0,229,255,0.5);}50%{box-shadow:0 0 0 16px rgba(0,229,255,0);}}
+header h1{font-family:var(--font-hd);font-size:clamp(1.6rem,4vw,2.8rem);font-weight:900;letter-spacing:0.05em;color:var(--cyan);text-shadow:0 0 30px rgba(0,229,255,0.4);}
+header p{font-size:.95rem;color:var(--muted);margin-top:.5rem;letter-spacing:.04em;}
+.hdr-badges{display:flex;justify-content:center;gap:10px;margin:.75rem 0 1.5rem;flex-wrap:wrap;}
+.hdr-badge{font-family:var(--font-mn);font-size:10px;padding:3px 12px;border:1px solid;border-radius:2px;letter-spacing:.1em;}
+.b-cyber{border-color:var(--cyan);color:var(--cyan);}
+.b-sec{border-color:var(--green);color:var(--green);}
+.b-info{border-color:var(--purple);color:var(--purple);}
+
+/* ── Nav ── */
+nav{
+  display:flex;justify-content:center;gap:4px;padding:.75rem 1rem;
+  background:var(--surface);border-bottom:1px solid var(--border2);
+  position:sticky;top:0;z-index:100;flex-wrap:wrap;
+  backdrop-filter:blur(8px);
+}
+.nav-btn{
+  font-family:var(--font-hd);font-size:10px;letter-spacing:.08em;
+  padding:8px 14px;border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;border-radius:2px;
+  transition:all .2s;text-transform:uppercase;
+}
+.nav-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+.nav-btn.active{background:rgba(0,229,255,0.12);border-color:var(--cyan);color:var(--cyan);}
+
+/* ── Section ── */
+.section{display:none;padding-top:2.5rem;}
+.section.active{display:block;animation:fadeIn .4s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+/* ── Section title ── */
+.sec-title{
+  font-family:var(--font-hd);font-size:1.1rem;font-weight:700;
+  color:var(--cyan);letter-spacing:.06em;margin-bottom:.4rem;
+  display:flex;align-items:center;gap:12px;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border2),transparent);}
+.sec-sub{font-size:.875rem;color:var(--muted);margin-bottom:2rem;line-height:1.7;}
+
+/* ── Cards ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:2rem;}
+.card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:4px;padding:1.5rem;position:relative;overflow:hidden;
+  transition:border-color .25s,transform .2s;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.card:hover{transform:translateY(-2px);}
+.card-icon{font-size:2rem;margin-bottom:.75rem;}
+.card-title{font-family:var(--font-hd);font-size:.85rem;font-weight:700;letter-spacing:.05em;margin-bottom:.6rem;}
+.card-body{font-size:.85rem;color:var(--text);line-height:1.7;}
+
+.card-cyan::before{background:var(--cyan);}
+.card-cyan:hover{border-color:var(--cyan);}
+.card-cyan .card-title{color:var(--cyan);}
+
+.card-red::before{background:var(--red);}
+.card-red:hover{border-color:var(--red);}
+.card-red .card-title{color:var(--red);}
+
+.card-amber::before{background:var(--amber);}
+.card-amber:hover{border-color:var(--amber);}
+.card-amber .card-title{color:var(--amber);}
+
+.card-green::before{background:var(--green);}
+.card-green:hover{border-color:var(--green);}
+.card-green .card-title{color:var(--green);}
+
+.card-purple::before{background:var(--purple);}
+.card-purple:hover{border-color:var(--purple);}
+.card-purple .card-title{color:var(--purple);}
+
+/* ── Alert box ── */
+.alert{
+  padding:.85rem 1.25rem;border-radius:3px;margin:1rem 0;
+  font-size:.85rem;line-height:1.6;border-left:3px solid;
+}
+.alert-red{background:rgba(255,51,85,.08);border-color:var(--red);color:#ffa0b0;}
+.alert-amber{background:rgba(255,170,0,.08);border-color:var(--amber);color:#ffd080;}
+.alert-green{background:rgba(0,255,136,.08);border-color:var(--green);color:#80ffbb;}
+.alert-cyan{background:rgba(0,229,255,.08);border-color:var(--cyan);color:#a0f0ff;}
+
+/* ═══════════════ PASSWORD CHECKER ═══════════════ */
+.pw-box{background:var(--card);border:1px solid var(--border);padding:2rem;border-radius:4px;}
+.pw-input-wrap{position:relative;margin-bottom:1.25rem;}
+.pw-input{
+  width:100%;background:var(--surface);border:1px solid var(--border2);
+  color:var(--text);font-family:var(--font-mn);font-size:1rem;
+  padding:12px 48px 12px 16px;border-radius:3px;outline:none;
+  transition:border-color .2s;letter-spacing:.1em;
+}
+.pw-input:focus{border-color:var(--cyan);}
+.pw-toggle{
+  position:absolute;right:14px;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;
+}
+.pw-meter{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:.75rem;}
+.pw-bar{height:100%;width:0%;border-radius:3px;transition:width .5s ease,background .5s ease;}
+.pw-label{font-family:var(--font-mn);font-size:.8rem;margin-bottom:1.25rem;}
+.pw-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:1.25rem;}
+.pw-check{
+  font-size:.8rem;padding:6px 10px;border-radius:3px;
+  border:1px solid var(--border);display:flex;align-items:center;gap:8px;
+  background:var(--surface);transition:all .3s;
+  font-family:var(--font-mn);color:var(--muted);
+}
+.pw-check.pass{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.06);}
+.pw-check.fail{border-color:var(--red);color:var(--red);background:rgba(255,51,85,.06);}
+.pw-check-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;}
+.crack-time{
+  background:var(--surface);border:1px solid var(--border2);border-radius:3px;
+  padding:1rem 1.25rem;font-family:var(--font-mn);font-size:.85rem;
+}
+.crack-label{color:var(--muted);font-size:.75rem;margin-bottom:.25rem;letter-spacing:.05em;}
+.crack-val{font-size:1.1rem;font-weight:700;}
+
+/* ═══════════════ PHISHING SIMULATOR ═══════════════ */
+.phish-scene{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:1.5rem;}
+.browser-bar{
+  background:#1a2235;padding:8px 12px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.browser-dots{display:flex;gap:5px;}
+.browser-dot{width:10px;height:10px;border-radius:50%;}
+.url-bar{
+  flex:1;background:var(--card);border:1px solid var(--border2);border-radius:3px;
+  padding:5px 12px;font-family:var(--font-mn);font-size:.75rem;color:var(--red);
+  display:flex;align-items:center;gap:8px;
+}
+.url-bar.safe{color:var(--green);}
+.url-lock{font-size:12px;}
+.email-card{padding:1.5rem;}
+.email-from{font-family:var(--font-mn);font-size:.75rem;color:var(--red);margin-bottom:.5rem;}
+.email-subject{font-family:var(--font-hd);font-size:.9rem;color:var(--amber);margin-bottom:1rem;}
+.email-body{font-size:.85rem;color:var(--text);line-height:1.8;margin-bottom:1rem;}
+.email-btn{
+  display:inline-block;padding:10px 22px;border-radius:3px;
+  font-family:var(--font-hd);font-size:.75rem;letter-spacing:.05em;cursor:pointer;border:none;
+}
+.phish-btn{background:var(--red);color:#fff;}
+.phish-result{
+  margin-top:1rem;padding:1rem 1.25rem;border-radius:3px;
+  font-size:.85rem;line-height:1.6;display:none;
+}
+.phish-result.show{display:block;}
+.red-flags{margin-top:1.5rem;}
+.flag-item{
+  display:flex;gap:12px;padding:.7rem 1rem;margin-bottom:8px;
+  background:rgba(255,51,85,.06);border:1px solid rgba(255,51,85,.2);border-radius:3px;
+  font-size:.82rem;align-items:flex-start;
+}
+.flag-num{
+  font-family:var(--font-mn);font-size:.7rem;background:var(--red);color:#fff;
+  width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:1px;
+}
+
+/* ═══════════════ HACKER METHODS ═══════════════ */
+.attack-steps{margin-bottom:1.5rem;}
+.step-item{
+  display:flex;gap:14px;padding:1rem 1.25rem;margin-bottom:10px;
+  background:var(--card);border:1px solid var(--border);border-radius:4px;
+  align-items:flex-start;transition:border-color .2s;
+}
+.step-item:hover{border-color:var(--red);}
+.step-num{
+  font-family:var(--font-hd);font-size:.75rem;font-weight:700;
+  background:var(--red);color:#fff;padding:4px 8px;border-radius:2px;
+  flex-shrink:0;margin-top:2px;
+}
+.step-title{font-family:var(--font-hd);font-size:.8rem;color:var(--red);margin-bottom:.3rem;}
+.step-body{font-size:.82rem;color:var(--text);line-height:1.6;}
+
+/* ── Brute force visualiser ── */
+.bruteforce-box{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:1.5rem;margin-bottom:1.5rem;}
+.bf-display{
+  font-family:var(--font-mn);font-size:1.4rem;color:var(--green);
+  background:var(--surface);padding:.75rem 1rem;border-radius:3px;
+  margin-bottom:1rem;border:1px solid var(--border2);min-height:52px;
+  display:flex;align-items:center;letter-spacing:.15em;
+}
+.bf-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;}
+.bf-btn{
+  font-family:var(--font-mn);font-size:.8rem;padding:8px 16px;
+  border:1px solid;border-radius:3px;cursor:pointer;background:transparent;
+  transition:all .2s;
+}
+.bf-start{border-color:var(--red);color:var(--red);}
+.bf-start:hover{background:rgba(255,51,85,.15);}
+.bf-stop{border-color:var(--amber);color:var(--amber);}
+.bf-stop:hover{background:rgba(255,170,0,.15);}
+.bf-stat{font-family:var(--font-mn);font-size:.8rem;color:var(--muted);margin-bottom:.5rem;}
+
+/* ── Data breach viz ── */
+.breach-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:1rem;}
+.breach-table th{
+  font-family:var(--font-mn);font-size:.7rem;letter-spacing:.08em;
+  color:var(--muted);padding:.6rem .8rem;border-bottom:1px solid var(--border2);
+  text-align:left;background:var(--surface);
+}
+.breach-table td{padding:.6rem .8rem;border-bottom:1px solid var(--border);font-family:var(--font-mn);}
+.breach-table tr:hover td{background:rgba(0,229,255,.03);}
+.hash-reveal{
+  cursor:pointer;text-decoration:underline dotted;color:var(--cyan);
+  font-size:.75rem;transition:color .2s;
+}
+.sev-badge{
+  font-size:.65rem;padding:2px 8px;border-radius:99px;
+  font-family:var(--font-mn);font-weight:700;letter-spacing:.05em;
+}
+.sev-c{background:rgba(255,51,85,.2);color:var(--red);}
+.sev-h{background:rgba(255,170,0,.2);color:var(--amber);}
+.sev-m{background:rgba(197,96,255,.2);color:var(--purple);}
+
+/* ═══════════════ QUIZ ═══════════════ */
+.quiz-wrap{max-width:680px;margin:0 auto;}
+.quiz-card{background:var(--card);border:1px solid var(--border);border-radius:4px;padding:2rem;}
+.q-progress{height:3px;background:var(--border);border-radius:3px;margin-bottom:1.5rem;overflow:hidden;}
+.q-bar{height:100%;background:var(--cyan);border-radius:3px;transition:width .4s ease;}
+.q-score{font-family:var(--font-mn);font-size:.75rem;color:var(--muted);margin-bottom:1rem;}
+.q-text{font-family:var(--font-hd);font-size:.95rem;color:var(--text);margin-bottom:1.5rem;line-height:1.6;}
+.q-opts{display:grid;gap:8px;}
+.q-opt{
+  background:var(--surface);border:1px solid var(--border);border-radius:3px;
+  padding:.8rem 1rem;cursor:pointer;font-size:.85rem;text-align:left;
+  color:var(--text);transition:all .2s;font-family:var(--font-bd);
+}
+.q-opt:hover:not(:disabled){border-color:var(--cyan);color:var(--cyan);}
+.q-opt.correct{border-color:var(--green);background:rgba(0,255,136,.1);color:var(--green);}
+.q-opt.wrong{border-color:var(--red);background:rgba(255,51,85,.1);color:var(--red);}
+.q-feedback{margin-top:1rem;padding:.8rem 1rem;border-radius:3px;font-size:.83rem;line-height:1.6;display:none;}
+.q-feedback.show{display:block;}
+.q-feedback.ok{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.3);color:var(--green);}
+.q-feedback.bad{background:rgba(255,51,85,.08);border:1px solid rgba(255,51,85,.3);color:var(--red);}
+.q-next{
+  margin-top:1rem;font-family:var(--font-hd);font-size:.75rem;letter-spacing:.05em;
+  background:rgba(0,229,255,.1);color:var(--cyan);border:1px solid var(--cyan);
+  padding:9px 20px;border-radius:3px;cursor:pointer;display:none;transition:all .2s;
+}
+.q-next:hover{background:rgba(0,229,255,.2);}
+.q-next.show{display:inline-block;}
+
+/* ═══════════════ TIPS SECTION ═══════════════ */
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.tip-card{
+  background:var(--card);border:1px solid var(--border);border-radius:4px;
+  padding:1.25rem;transition:all .2s;
+}
+.tip-card:hover{border-color:var(--green);transform:translateY(-2px);}
+.tip-icon{font-size:1.5rem;margin-bottom:.6rem;}
+.tip-title{font-family:var(--font-hd);font-size:.8rem;color:var(--green);margin-bottom:.5rem;letter-spacing:.04em;}
+.tip-body{font-size:.82rem;color:var(--text);line-height:1.65;}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo-row">
+    <div class="logo-hex"><span>TS</span></div>
+    <h1>TOURAS SECURITY</h1>
+  </div>
+  <p>Cyber Security Awareness & Education Portal</p>
+  <div class="hdr-badges">
+    <span class="hdr-badge b-cyber">CYBER AWARENESS</span>
+    <span class="hdr-badge b-sec">THREAT INTELLIGENCE</span>
+    <span class="hdr-badge b-info">TIPL INFOSEC</span>
+  </div>
+</header>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <button class="nav-btn active" onclick="show('phishing',this)">Phishing</button>
+  <button class="nav-btn" onclick="show('password',this)">Password Strength</button>
+  <button class="nav-btn" onclick="show('hackers',this)">How Hackers Work</button>
+  <button class="nav-btn" onclick="show('breach',this)">Data Breaches</button>
+  <button class="nav-btn" onclick="show('tips',this)">Security Tips</button>
+  <button class="nav-btn" onclick="show('quiz',this)">Quiz</button>
+</nav>
+
+<div class="wrap">
+
+<!-- ══════════════════════════════════════════
+     PHISHING SECTION
+══════════════════════════════════════════ -->
+<div class="section active" id="sec-phishing">
+  <div class="sec-title">Phishing Attacks — Recognise & Avoid</div>
+  <p class="sec-sub">Phishing is a cyberattack where criminals impersonate trusted organisations to steal your credentials, money, or personal data. It is the #1 entry point for cyber breaches worldwide.</p>
+
+  <div class="cards-grid">
+    <div class="card card-red">
+      <div class="card-icon">🎣</div>
+      <div class="card-title">What Is Phishing?</div>
+      <div class="card-body">Attackers send fraudulent emails, SMS, or messages disguised as banks, IT departments, or services. They trick you into clicking links, entering credentials, or downloading malware onto your device.</div>
+    </div>
+    <div class="card card-amber">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Smishing (SMS Phishing)</div>
+      <div class="card-body">Phishing via SMS text messages. Often pretends to be a courier, bank OTP, or government alert. Clicking the link installs malware or harvests credentials from a fake login page.</div>
+    </div>
+    <div class="card card-purple">
+      <div class="card-icon">📞</div>
+      <div class="card-title">Vishing (Voice Phishing)</div>
+      <div class="card-body">Attackers call you posing as tech support, bank fraud teams, or tax authorities. They create urgency and pressure you into revealing PINs, OTPs, or remote access credentials.</div>
+    </div>
+    <div class="card card-cyan">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Spear Phishing</div>
+      <div class="card-body">Highly targeted phishing using your name, job title, and company details gathered from LinkedIn. These emails look completely legitimate and bypass standard spam filters.</div>
+    </div>
+    <div class="card card-red">
+      <div class="card-icon">🐋</div>
+      <div class="card-title">Whaling (CEO Fraud)</div>
+      <div class="card-body">Attacks targeting C-level executives or finance teams. The attacker impersonates the CEO and requests urgent wire transfers or sensitive data. Losses often reach millions.</div>
+    </div>
+    <div class="card card-green">
+      <div class="card-icon">🔗</div>
+      <div class="card-title">Clone Phishing</div>
+      <div class="card-body">A real email you previously received is duplicated with malicious links swapped in. Because the content looks familiar, victims trust it without checking the URL carefully.</div>
+    </div>
+  </div>
+
+  <!-- Live phishing email simulator -->
+  <div class="sec-title" style="margin-top:1rem;">Live Example — Spot the Phishing Email</div>
+  <p class="sec-sub" style="margin-bottom:1rem;">Examine this email below. Can you identify why it is suspicious?</p>
+
+  <div class="phish-scene">
+    <div class="browser-bar">
+      <div class="browser-dots">
+        <div class="browser-dot" style="background:#ff5f57;"></div>
+        <div class="browser-dot" style="background:#febc2e;"></div>
+        <div class="browser-dot" style="background:#28c840;"></div>
+      </div>
+      <div class="url-bar">
+        <span class="url-lock">🔴</span>
+        <span id="phish-url">http://secure-hdfcbank-login.xyz/verify</span>
+      </div>
+    </div>
+    <div class="email-card">
+      <div class="email-from">From: noreply@hdfc-secure-alert.co.in &nbsp;|&nbsp; To: you@company.com &nbsp;|&nbsp; Date: <span id="phish-date"></span></div>
+      <div class="email-subject">URGENT: Your HDFC Bank Account Has Been Suspended — Verify Now</div>
+      <div class="email-body">
+        Dear Valued Customer,<br><br>
+        We have detected <strong style="color:var(--red);">suspicious activity</strong> on your account. Your account has been <strong style="color:var(--red);">temporarily suspended</strong> for security reasons.<br><br>
+        You must verify your identity within <strong style="color:var(--red);">24 hours</strong> or your account will be permanently closed and all pending transactions cancelled.<br><br>
+        Please click the button below and enter your Account Number, Password, and OTP to restore access immediately.
+      </div>
+      <button class="email-btn phish-btn" onclick="clickPhish()">VERIFY MY ACCOUNT NOW</button>
+      <div class="phish-result alert-red" id="phish-result">
+        <strong style="color:var(--red);">PHISHING DETECTED!</strong> — You clicked a malicious link. In a real attack, your credentials would now be harvested. Never click links in urgent emails. Always go directly to your bank's official website.
+      </div>
+    </div>
+  </div>
+
+  <div class="red-flags">
+    <div class="sec-title">Red Flags in This Email</div>
+    <div class="flag-item"><div class="flag-num">1</div><div><strong style="color:var(--red);">Fake domain:</strong> "hdfc-secure-alert.co.in" — official HDFC emails come from @hdfcbank.com only. Any variation is fraudulent.</div></div>
+    <div class="flag-item"><div class="flag-num">2</div><div><strong style="color:var(--red);">HTTP URL (no padlock):</strong> Legitimate banking sites always use HTTPS. The URL "http://secure-hdfcbank-login.xyz" is a clear giveaway.</div></div>
+    <div class="flag-item"><div class="flag-num">3</div><div><strong style="color:var(--red);">False urgency:</strong> "24 hours or permanent closure" is a pressure tactic to prevent you from thinking critically. Banks never work this way.</div></div>
+    <div class="flag-item"><div class="flag-num">4</div><div><strong style="color:var(--red);">Requests OTP:</strong> No legitimate bank will ever ask for your OTP via email. OTPs authenticate YOU — never share them.</div></div>
+    <div class="flag-item"><div class="flag-num">5</div><div><strong style="color:var(--red);">Generic greeting:</strong> "Dear Valued Customer" instead of your actual name indicates a mass phishing campaign, not a personal bank communication.</div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PASSWORD SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-password">
+  <div class="sec-title">Password Strength Analyser</div>
+  <p class="sec-sub">Test your password strength in real time. See how long it would take a hacker to crack it and understand exactly what makes a password secure.</p>
+
+  <div class="pw-box" style="margin-bottom:1.5rem;">
+    <div class="pw-input-wrap">
+      <input class="pw-input" type="password" id="pw-input" placeholder="Type a password to analyse..." oninput="checkPw(this.value)" autocomplete="off"/>
+      <button class="pw-toggle" onclick="togglePw()" id="pw-eye">👁</button>
+    </div>
+    <div class="pw-meter"><div class="pw-bar" id="pw-bar"></div></div>
+    <div class="pw-label" id="pw-label" style="color:var(--muted);">Enter a password above to begin analysis</div>
+    <div class="pw-checks">
+      <div class="pw-check" id="chk-len"><div class="pw-check-dot"></div>12+ characters</div>
+      <div class="pw-check" id="chk-upper"><div class="pw-check-dot"></div>Uppercase A-Z</div>
+      <div class="pw-check" id="chk-lower"><div class="pw-check-dot"></div>Lowercase a-z</div>
+      <div class="pw-check" id="chk-num"><div class="pw-check-dot"></div>Numbers 0-9</div>
+      <div class="pw-check" id="chk-sym"><div class="pw-check-dot"></div>Symbols !@#$%</div>
+      <div class="pw-check" id="chk-nodict"><div class="pw-check-dot"></div>Not a common word</div>
+    </div>
+    <div class="crack-time">
+      <div class="crack-label">ESTIMATED TIME TO CRACK (BRUTE FORCE @ 1 BILLION ATTEMPTS/SEC)</div>
+      <div class="crack-val" id="crack-val" style="color:var(--muted);">—</div>
+    </div>
+  </div>
+
+  <div class="cards-grid">
+    <div class="card card-red">
+      <div class="card-title">Weak Password Examples</div>
+      <div class="card-body" style="font-family:var(--font-mn);line-height:2;">
+        <span style="color:var(--red);">✗</span> password<br>
+        <span style="color:var(--red);">✗</span> 123456789<br>
+        <span style="color:var(--red);">✗</span> qwerty123<br>
+        <span style="color:var(--red);">✗</span> iloveyou<br>
+        <span style="color:var(--red);">✗</span> admin@2024<br>
+        <span style="color:var(--muted);font-size:.75rem;">All cracked in under 1 second</span>
+      </div>
+    </div>
+    <div class="card card-amber">
+      <div class="card-title">Medium Strength Examples</div>
+      <div class="card-body" style="font-family:var(--font-mn);line-height:2;">
+        <span style="color:var(--amber);">~</span> Touras@2024<br>
+        <span style="color:var(--amber);">~</span> Mumbai#Pass1<br>
+        <span style="color:var(--amber);">~</span> Summer2024!<br>
+        <span style="color:var(--amber);">~</span> Tr0ub4dor!<br>
+        <span style="color:var(--amber);">~</span> Work@Home99<br>
+        <span style="color:var(--muted);font-size:.75rem;">Cracked in hours to weeks</span>
+      </div>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">Strong Password Examples</div>
+      <div class="card-body" style="font-family:var(--font-mn);line-height:2;">
+        <span style="color:var(--green);">✓</span> 7!kR#mQx@9vLpW<br>
+        <span style="color:var(--green);">✓</span> Monkey!Rain$Hat7<br>
+        <span style="color:var(--green);">✓</span> Xq2@nT!8#dYv&amp;Lp<br>
+        <span style="color:var(--green);">✓</span> BlueTiger$4#Moon<br>
+        <span style="color:var(--green);">✓</span> 9#Lamp$Fish!Wave3<br>
+        <span style="color:var(--muted);font-size:.75rem;">Trillions of years to crack</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-cyan" style="margin-top:.5rem;">
+    <strong>Pro Tip:</strong> Use a passphrase — 4 random words joined with symbols. "River!Desk#Cloud@Piano7" is 22 chars, easy to remember, and takes billions of years to crack with brute force.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     HACKERS SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-hackers">
+  <div class="sec-title">How Hackers Crack Passwords</div>
+  <p class="sec-sub">Understanding the techniques hackers use helps you choose defences. These methods are used by real cybercriminals every day — knowing them is your best protection.</p>
+
+  <div class="attack-steps">
+    <div class="step-item">
+      <div class="step-num">01</div>
+      <div><div class="step-title">Dictionary Attack</div><div class="step-body">Automated tools cycle through millions of common words, phrases, and known password lists (like the RockYou dataset with 14 million real leaked passwords). If your password is any real word or name, it falls in seconds.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">02</div>
+      <div><div class="step-title">Brute Force Attack</div><div class="step-body">Every possible character combination is tried systematically. A modern GPU rig can test 10 billion combinations per second. An 8-character password using only letters takes ~2 hours. Adding numbers and symbols buys days — but a 16-char mix takes billions of years.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">03</div>
+      <div><div class="step-title">Credential Stuffing</div><div class="step-body">Billions of username/password pairs from past data breaches are sold on the dark web. Bots automatically try these combinations on banking, email, and corporate login pages. This works because 65% of people reuse passwords across sites.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">04</div>
+      <div><div class="step-title">Rainbow Table Attack</div><div class="step-body">Pre-computed tables map every possible password to its hash value. If a database is stolen and passwords aren't "salted," attackers instantly reverse the hash to reveal the plaintext password — no guessing needed.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">05</div>
+      <div><div class="step-title">Keylogging</div><div class="step-body">Malware secretly records every keystroke you type — capturing your passwords, OTPs, and card numbers as you enter them. Delivered via phishing emails, infected USB drives, or malicious downloads.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">06</div>
+      <div><div class="step-title">Man-in-the-Middle (MitM)</div><div class="step-body">Attackers position themselves between you and a website on unsecured networks (like public Wi-Fi). All traffic — including login credentials — passes through them invisibly. This is why you must always use HTTPS and a VPN on public networks.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">07</div>
+      <div><div class="step-title">Social Engineering</div><div class="step-body">The simplest attack — just ask. Attackers call employees posing as IT helpdesk and ask for passwords under the guise of "urgent maintenance." Humans are the weakest link in any security chain. Training and verification procedures are the only defence.</div></div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">08</div>
+      <div><div class="step-title">Password Spraying</div><div class="step-body">Instead of trying many passwords on one account (which triggers lockouts), attackers try one common password (like "Welcome@2024") across thousands of accounts simultaneously. This bypasses lockout policies while still compromising many accounts.</div></div>
+    </div>
+  </div>
+
+  <!-- Brute force visualiser -->
+  <div class="sec-title">Live Brute Force Visualiser</div>
+  <p class="sec-sub" style="margin-bottom:1rem;">Watch a simulated brute force attack trying to guess a 4-character password. This is educational — see how fast computers iterate through combinations.</p>
+
+  <div class="bruteforce-box">
+    <div class="bf-stat" id="bf-stat">Attempts: 0 &nbsp;|&nbsp; Status: Idle</div>
+    <div class="bf-display" id="bf-display">_ _ _ _</div>
+    <div class="bf-controls">
+      <button class="bf-btn bf-start" onclick="startBF()">RUN ATTACK</button>
+      <button class="bf-btn bf-stop" onclick="stopBF()">STOP</button>
+      <button class="bf-btn" style="border-color:var(--cyan);color:var(--cyan);" onclick="resetBF()">RESET</button>
+    </div>
+    <div class="alert alert-red" style="margin:0;">
+      Real attacks run at billions of attempts per second using specialised GPU clusters. This simulation runs at a human-readable speed for demonstration. Real 4-char passwords fall in milliseconds.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DATA BREACH SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-breach">
+  <div class="sec-title">Data Breaches — What Happens to Your Data</div>
+  <p class="sec-sub">When a company's database is compromised, millions of records are exposed. Here's how breach data is exposed and what attackers do with it.</p>
+
+  <div class="cards-grid">
+    <div class="card card-red">
+      <div class="card-icon">💥</div>
+      <div class="card-title">Phase 1 — Breach Occurs</div>
+      <div class="card-body">Attackers exploit a vulnerability (SQL injection, unpatched server, stolen credentials) to access a database. The breach often goes undetected for months — the average detection time is 207 days.</div>
+    </div>
+    <div class="card card-amber">
+      <div class="card-icon">🌑</div>
+      <div class="card-title">Phase 2 — Dark Web Sale</div>
+      <div class="card-body">Stolen data is sold on dark web marketplaces. Prices range from $1 per credit card to $300+ per full identity package. Millions of records trade hands daily — your data may already be for sale.</div>
+    </div>
+    <div class="card card-purple">
+      <div class="card-icon">🤖</div>
+      <div class="card-title">Phase 3 — Automated Exploitation</div>
+      <div class="card-body">Bots run credential stuffing attacks — testing every leaked username/password combination against banking, email, and corporate portals. Successful logins are flagged for manual exploitation.</div>
+    </div>
+    <div class="card card-cyan">
+      <div class="card-icon">🛡</div>
+      <div class="card-title">Phase 4 — What To Do</div>
+      <div class="card-body">Check haveibeenpwned.com for your email. Change passwords on all affected sites immediately. Enable MFA everywhere. Use a password manager so every account has a unique, strong password.</div>
+    </div>
+  </div>
+
+  <div class="sec-title" style="margin-top:1.5rem;">Simulated Breach Database</div>
+  <p class="sec-sub" style="margin-bottom:1rem;">This table shows how stolen data appears. Click "Reveal" to see how weak hashes are instantly reversed. <strong style="color:var(--amber);">All data is fictional for education only.</strong></p>
+
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:4px;overflow:auto;">
+    <table class="breach-table">
+      <thead>
+        <tr>
+          <th>USER ID</th>
+          <th>EMAIL</th>
+          <th>HASH (MD5)</th>
+          <th>PLAINTEXT</th>
+          <th>SEVERITY</th>
+        </tr>
+      </thead>
+      <tbody id="breach-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="alert alert-amber" style="margin-top:1rem;">
+    <strong>Why this matters:</strong> MD5 hashed passwords are cracked in milliseconds using rainbow tables. This is why modern systems use bcrypt or Argon2 with salting. If a site stores passwords as MD5, your password is essentially in plaintext.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     TIPS SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-tips">
+  <div class="sec-title">Security Best Practices</div>
+  <p class="sec-sub">Follow these principles to protect yourself, your colleagues, and Touras India's systems from cyber threats.</p>
+
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">🔐</div>
+      <div class="tip-title">Use a Password Manager</div>
+      <div class="tip-body">Tools like Bitwarden, 1Password, or KeePass generate and store unique, complex passwords for every account. You only remember one master password. This eliminates password reuse — the #1 cause of account takeover.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📲</div>
+      <div class="tip-title">Enable MFA Everywhere</div>
+      <div class="tip-body">Multi-Factor Authentication (MFA) adds a second verification step. Even if your password is stolen, attackers cannot login without your phone or hardware key. Enable it on email, banking, VPN, and all corporate systems.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🔄</div>
+      <div class="tip-title">Keep Software Updated</div>
+      <div class="tip-body">60% of breaches exploit known vulnerabilities that had patches available. Enable automatic updates on your OS, browser, and applications. An unpatched system is an open door for attackers.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📧</div>
+      <div class="tip-title">Verify Before You Click</div>
+      <div class="tip-body">Hover over links to check the actual URL before clicking. Verify sender email addresses character by character. When in doubt, navigate directly to the website by typing the address manually in your browser.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📡</div>
+      <div class="tip-title">Avoid Public Wi-Fi</div>
+      <div class="tip-body">Public networks are hunting grounds for MitM attackers. Never access banking or corporate systems on public Wi-Fi. If you must, use the company VPN. Your hotspot is safer than any café or hotel Wi-Fi.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">💾</div>
+      <div class="tip-title">Back Up Your Data</div>
+      <div class="tip-body">Ransomware encrypts your files and demands payment. The only defence is offline backups. Follow the 3-2-1 rule: 3 copies, 2 different media types, 1 offsite. Test your backups regularly to confirm they restore correctly.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🖥</div>
+      <div class="tip-title">Lock Your Screen</div>
+      <div class="tip-body">Always lock your computer when stepping away (Win+L or Ctrl+Cmd+Q on Mac). A physically accessible unlocked machine is an instant breach. Enable auto-lock after 2 minutes of inactivity in system settings.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🚨</div>
+      <div class="tip-title">Report Suspicious Activity</div>
+      <div class="tip-body">If you receive a suspicious email, notice unusual account activity, or accidentally click a phishing link — report it to InfoSec immediately. Early reporting prevents a small incident from becoming a major breach.</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🧠</div>
+      <div class="tip-title">Think Before You Share</div>
+      <div class="tip-body">Attackers research targets on LinkedIn, Facebook, and Instagram before launching spear phishing attacks. Minimise what you share publicly — your job title, manager's name, and email format can all be weaponised against you.</div>
+    </div>
+  </div>
+
+  <div class="alert alert-green" style="margin-top:1.5rem;">
+    <strong>Touras InfoSec Contact:</strong> If you suspect a security incident, email <strong>infosec@tourasindia.com</strong> or raise a JIRA ticket under the INFOSEC project. Never attempt to investigate or resolve a suspected breach on your own.
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     QUIZ SECTION
+══════════════════════════════════════════ -->
+<div class="section" id="sec-quiz">
+  <div class="sec-title">Security Knowledge Quiz</div>
+  <p class="sec-sub" style="margin-bottom:1.5rem;">Test what you've learned. 12 questions covering phishing, passwords, hacking techniques, and best practices.</p>
+
+  <div class="quiz-wrap">
+    <div class="quiz-card">
+      <div class="q-score" id="q-score">Question 1 of 12</div>
+      <div class="q-progress"><div class="q-bar" id="q-bar" style="width:8.33%"></div></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-opts" id="q-opts"></div>
+      <div class="q-feedback" id="q-feedback"></div>
+      <button class="q-next" id="q-next" onclick="nextQ()">NEXT QUESTION ></button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ── Nav ──────────────────────────────────────────
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Phishing date ────────────────────────────────
+document.getElementById('phish-date').textContent = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+
+function clickPhish() {
+  const r = document.getElementById('phish-result');
+  r.classList.add('show');
+  r.style.display = 'block';
+}
+
+// ── Password checker ─────────────────────────────
+const COMMON = ['password','123456','qwerty','letmein','admin','welcome','monkey','dragon','master','iloveyou','sunshine','princess','football','shadow','michael','superman','batman','trustno1','passw0rd'];
+
+function checkPw(val) {
+  const checks = {
+    len:    val.length >= 12,
+    upper:  /[A-Z]/.test(val),
+    lower:  /[a-z]/.test(val),
+    num:    /[0-9]/.test(val),
+    sym:    /[^A-Za-z0-9]/.test(val),
+    nodict: !COMMON.some(w => val.toLowerCase().includes(w))
+  };
+  const ids = { len:'chk-len', upper:'chk-upper', lower:'chk-lower', num:'chk-num', sym:'chk-sym', nodict:'chk-nodict' };
+  Object.entries(checks).forEach(([k, v]) => {
+    const el = document.getElementById(ids[k]);
+    el.classList.toggle('pass', v);
+    el.classList.toggle('fail', !v && val.length > 0);
+  });
+
+  const score = Object.values(checks).filter(Boolean).length;
+  const bar = document.getElementById('pw-bar');
+  const label = document.getElementById('pw-label');
+  const crackEl = document.getElementById('crack-val');
+
+  if (!val.length) {
+    bar.style.width = '0%'; bar.style.background = 'transparent';
+    label.textContent = 'Enter a password above to begin analysis';
+    label.style.color = 'var(--muted)'; crackEl.textContent = '—'; crackEl.style.color = 'var(--muted)'; return;
+  }
+
+  const pct = Math.round((score / 6) * 100);
+  bar.style.width = pct + '%';
+  let strength, color;
+  if (score <= 1) { strength = 'CRITICAL — Instant Crack'; color = 'var(--red)'; }
+  else if (score <= 2) { strength = 'VERY WEAK'; color = '#ff6644'; }
+  else if (score <= 3) { strength = 'WEAK'; color = 'var(--amber)'; }
+  else if (score <= 4) { strength = 'MODERATE'; color = '#aacc00'; }
+  else if (score <= 5) { strength = 'STRONG'; color = 'var(--green)'; }
+  else { strength = 'VERY STRONG'; color = 'var(--cyan)'; }
+  bar.style.background = color;
+  label.textContent = 'Strength: ' + strength;
+  label.style.color = color;
+
+  // Estimate crack time
+  const charset = (checks.lower ? 26 : 0) + (checks.upper ? 26 : 0) + (checks.num ? 10 : 0) + (checks.sym ? 32 : 0) || 26;
+  const combos = Math.pow(charset, val.length);
+  const perSec = 1e9;
+  const secs = combos / perSec;
+  let timeStr;
+  if (secs < 0.001) timeStr = 'Instant';
+  else if (secs < 1) timeStr = 'Less than 1 second';
+  else if (secs < 60) timeStr = Math.round(secs) + ' seconds';
+  else if (secs < 3600) timeStr = Math.round(secs / 60) + ' minutes';
+  else if (secs < 86400) timeStr = Math.round(secs / 3600) + ' hours';
+  else if (secs < 31536000) timeStr = Math.round(secs / 86400) + ' days';
+  else if (secs < 3.15e10) timeStr = Math.round(secs / 31536000) + ' years';
+  else if (secs < 3.15e13) timeStr = (secs / 3.15e10).toFixed(1) + ' thousand years';
+  else if (secs < 3.15e16) timeStr = (secs / 3.15e13).toFixed(1) + ' million years';
+  else timeStr = 'Billions of years (uncrackable)';
+
+  crackEl.textContent = timeStr;
+  crackEl.style.color = color;
+}
+
+function togglePw() {
+  const inp = document.getElementById('pw-input');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// ── Brute Force Visualiser ───────────────────────
+let bfTimer = null, bfAttempts = 0;
+const bfChars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+const bfTarget = 's3cr';
+
+function startBF() {
+  if (bfTimer) return;
+  bfTimer = setInterval(() => {
+    bfAttempts++;
+    const guess = Array(4).fill(0).map(() => bfChars[Math.floor(Math.random() * bfChars.length)]).join('');
+    document.getElementById('bf-display').textContent = guess.split('').join(' ');
+    document.getElementById('bf-stat').textContent = `Attempts: ${bfAttempts.toLocaleString()} | Status: Running`;
+    if (bfAttempts > 800) {
+      document.getElementById('bf-display').innerHTML = `<span style="color:var(--red)">${bfTarget.split('').join(' ')}</span>`;
+      document.getElementById('bf-stat').textContent = `Attempts: ${bfAttempts.toLocaleString()} | Status: CRACKED!`;
+      stopBF();
+    }
+  }, 30);
+}
+function stopBF() { clearInterval(bfTimer); bfTimer = null; }
+function resetBF() { stopBF(); bfAttempts = 0; document.getElementById('bf-display').textContent = '_ _ _ _'; document.getElementById('bf-stat').textContent = 'Attempts: 0 | Status: Idle'; }
+
+// ── Breach table ─────────────────────────────────
+const breachData = [
+  { uid:'USR-0019', email:'r****@company.in',  hash:'5f4dcc3b5aa765d61d8327deb882cf99', plain:'password',  sev:'c' },
+  { uid:'USR-0034', email:'a****@company.in',  hash:'e10adc3949ba59abbe56e057f20f883e', plain:'123456',    sev:'c' },
+  { uid:'USR-0071', email:'p****@company.in',  hash:'d8578edf8458ce06fbc5bb76a58c5ca4', plain:'qwerty',    sev:'c' },
+  { uid:'USR-0088', email:'s****@company.in',  hash:'098f6bcd4621d373cade4e832627b4f6', plain:'test',      sev:'h' },
+  { uid:'USR-0112', email:'m****@company.in',  hash:'482c811da5d5b4bc6d497ffa98491e38', plain:'hello123',  sev:'h' },
+  { uid:'USR-0145', email:'k****@company.in',  hash:'1a1dc91c907325c69271ddf0c944bc72', plain:'pass',      sev:'c' },
+  { uid:'USR-0167', email:'v****@company.in',  hash:'3fc0a7acf087f549ac2b266baf94b8b1', plain:'india123',  sev:'h' },
+  { uid:'USR-0203', email:'n****@company.in',  hash:'b59c67bf196a4758191e42f76670ceba', plain:'changeme',  sev:'m' },
+];
+const tbody = document.getElementById('breach-tbody');
+const sevLabel = { c:'<span class="sev-badge sev-c">CRITICAL</span>', h:'<span class="sev-badge sev-h">HIGH</span>', m:'<span class="sev-badge sev-m">MEDIUM</span>' };
+breachData.forEach((row, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="color:var(--muted)">${row.uid}</td>
+    <td style="color:var(--text)">${row.email}</td>
+    <td style="color:var(--cyan);font-size:.72rem">${row.hash}</td>
+    <td><span class="hash-reveal" id="rev-${i}" onclick="revealHash(${i},'${row.plain}')">[ Reveal ]</span></td>
+    <td>${sevLabel[row.sev]}</td>
+  `;
+  tbody.appendChild(tr);
+});
+function revealHash(i, plain) {
+  const el = document.getElementById('rev-' + i);
+  el.textContent = plain;
+  el.style.color = 'var(--red)';
+  el.style.textDecoration = 'none';
+  el.style.cursor = 'default';
+}
+
+// ── Quiz ─────────────────────────────────────────
+const questions = [
+  { q:'What is phishing?', opts:['A type of network scan','A cyberattack using fake messages to steal credentials','A firewall bypass technique','A form of data encryption'], ans:1, exp:'Phishing uses fraudulent emails or messages impersonating trusted organisations to trick victims into revealing passwords, card details, or downloading malware.' },
+  { q:'Which of the following is the STRONGEST password?', opts:['Password@2024','qwerty123456','Monkey!Rain$Hat7Kx','HDFC_secure'], ans:2, exp:'Monkey!Rain$Hat7Kx combines uppercase, lowercase, numbers, and symbols with 18 characters — making it near impossible to brute-force in any realistic timeframe.' },
+  { q:'What is credential stuffing?', opts:['Trying every possible password combination','Using leaked username/password pairs from other breaches','Injecting code into login forms','Monitoring network traffic'], ans:1, exp:'Credential stuffing uses credentials stolen from one site to try to access other services, exploiting the fact that most people reuse passwords across multiple accounts.' },
+  { q:'An email says your bank account will be closed in 24 hours if you don\'t verify immediately. What should you do?', opts:['Click the link and verify quickly','Call your bank\'s official number to check','Reply to the email asking for more details','Forward it to IT and then click'], ans:1, exp:'Never click links in urgent emails. Always contact your bank through the official phone number on their website or the back of your card. This is a classic phishing pressure tactic.' },
+  { q:'What does MFA stand for and why is it important?', opts:['Multiple Firewall Access — blocks repeated login attempts','Multi-Factor Authentication — requires a second verification step beyond password','Managed File Access — controls who can read files','Machine Failure Alert — warns of hardware problems'], ans:1, exp:'MFA adds a second factor (SMS code, authenticator app, or hardware key) so even if your password is stolen, attackers cannot access your account without the second factor.' },
+  { q:'Which attack tries one common password across THOUSANDS of accounts to avoid lockouts?', opts:['Brute force attack','Dictionary attack','Password spraying','Rainbow table attack'], ans:2, exp:'Password spraying avoids triggering account lockout policies by trying only 1-2 passwords per account, spread across many accounts simultaneously.' },
+  { q:'What is a rainbow table attack?', opts:['Hacking Wi-Fi networks in colourful locations','Using pre-computed hash tables to instantly reverse password hashes','A social engineering technique using visual charts','A distributed denial-of-service attack'], ans:1, exp:'Rainbow tables are pre-computed lookup tables mapping passwords to their hash values. If passwords aren\'t salted, attackers instantly reverse the hash without any guessing.' },
+  { q:'You receive an email that looks exactly like one you received last week, but the link is different. This is called:', opts:['Spear phishing','Whaling','Clone phishing','Vishing'], ans:2, exp:'Clone phishing duplicates a real email you previously received, replacing legitimate links with malicious ones. The familiar content tricks victims into trusting it.' },
+  { q:'What is the 3-2-1 backup rule?', opts:['3 passwords, 2 characters minimum, 1 special symbol','3 copies of data, on 2 different media types, with 1 offsite copy','Check backups 3 times, on 2 devices, once a year','3-day recovery time, 2-hour RTO, 1 restore point'], ans:1, exp:'The 3-2-1 rule is the gold standard for data protection: 3 copies of your data, stored on 2 different media types, with 1 copy stored offsite to protect against local disasters.' },
+  { q:'A colleague asks for your password to fix an urgent issue. What do you do?', opts:['Share it privately on WhatsApp','Tell them — they\'re a trusted colleague','Never share it — report the request to InfoSec','Give a temporary password only'], ans:2, exp:'Legitimate IT staff will NEVER ask for your password. This is a classic social engineering tactic. Report any such request to your InfoSec team immediately.' },
+  { q:'Which of these is a sign of a phishing URL?', opts:['https://www.hdfcbank.com/login','http://hdfc-secure-login.xyz/verify','https://hdfcbank.com/netbanking','https://www.hdfcbank.com'], ans:1, exp:'The URL uses HTTP (not HTTPS), a completely different domain (.xyz), and mimics the bank name. Legitimate banking URLs are always HTTPS and use the official domain only.' },
+  { q:'How long would a strong 16-character password with mixed characters take to brute-force at 1 billion attempts/second?', opts:['A few days','Several months','Billions of years','About 1 year'], ans:2, exp:'A 16-character password using uppercase, lowercase, numbers, and symbols creates a search space so vast that even at 1 billion guesses per second, it would take billions of years to crack by brute force.' },
+];
+
+let qi = 0, score = 0, answered = false;
+
+function loadQ() {
+  const q = questions[qi];
+  document.getElementById('q-score').textContent = `Question ${qi+1} of ${questions.length} — Score: ${score}`;
+  document.getElementById('q-bar').style.width = `${((qi+1)/questions.length*100)}%`;
+  document.getElementById('q-text').textContent = q.q;
+  const opts = document.getElementById('q-opts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'q-opt'; b.textContent = o;
+    b.onclick = () => answerQ(i, b);
+    opts.appendChild(b);
+  });
+  document.getElementById('q-feedback').className = 'q-feedback';
+  document.getElementById('q-feedback').textContent = '';
+  document.getElementById('q-next').className = 'q-next';
+  answered = false;
+}
+
+function answerQ(i, btn) {
+  if (answered) return; answered = true;
+  const q = questions[qi];
+  document.querySelectorAll('.q-opt').forEach(b => b.disabled = true);
+  document.querySelectorAll('.q-opt')[q.ans].classList.add('correct');
+  const fb = document.getElementById('q-feedback');
+  if (i === q.ans) {
+    score++;
+    btn.classList.add('correct');
+    fb.textContent = 'Correct! ' + q.exp;
+    fb.className = 'q-feedback show ok';
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = 'Incorrect. ' + q.exp;
+    fb.className = 'q-feedback show bad';
+  }
+  document.getElementById('q-score').textContent = `Question ${qi+1} of ${questions.length} — Score: ${score}`;
+  const nxt = document.getElementById('q-next');
+  nxt.textContent = qi < questions.length - 1 ? 'NEXT QUESTION >' : 'SEE RESULTS >';
+  nxt.className = 'q-next show';
+}
+
+function nextQ() {
+  qi++;
+  if (qi >= questions.length) {
+    const pct = Math.round((score / questions.length) * 100);
+    const grade = pct >= 90 ? 'SECURITY EXPERT' : pct >= 70 ? 'SECURITY AWARE' : pct >= 50 ? 'NEEDS TRAINING' : 'HIGH RISK';
+    const color = pct >= 70 ? 'var(--green)' : pct >= 50 ? 'var(--amber)' : 'var(--red)';
+    document.querySelector('.quiz-card').innerHTML = `
+      <div style="text-align:center;padding:2rem 0;">
+        <div style="font-family:var(--font-hd);font-size:.8rem;color:var(--muted);letter-spacing:.1em;margin-bottom:1rem;">ASSESSMENT COMPLETE</div>
+        <div style="font-size:3.5rem;font-family:var(--font-hd);font-weight:900;color:${color};margin-bottom:.5rem;">${score}/${questions.length}</div>
+        <div style="font-family:var(--font-hd);font-size:1rem;color:${color};letter-spacing:.06em;margin-bottom:1.5rem;">${grade}</div>
+        <div style="font-size:.85rem;color:var(--muted);max-width:380px;margin:0 auto 2rem;line-height:1.7;">
+          ${pct >= 80 ? 'Excellent work! You have a strong understanding of cyber security threats and best practices.' : pct >= 50 ? 'Good effort. Review the sections you missed and re-take the quiz to reinforce your knowledge.' : 'Please review all sections of this portal carefully. Cyber awareness training is mandatory for all Touras staff.'}
+        </div>
+        <button onclick="restartQuiz()" style="font-family:var(--font-hd);font-size:.8rem;letter-spacing:.06em;background:rgba(0,229,255,.1);color:var(--cyan);border:1px solid var(--cyan);padding:10px 24px;border-radius:3px;cursor:pointer;">RETAKE QUIZ</button>
+      </div>
+    `;
+    return;
+  }
+  loadQ();
+}
+
+function restartQuiz() {
+  qi = 0; score = 0;
+  document.querySelector('.quiz-card').innerHTML = `
+    <div class="q-score" id="q-score">Question 1 of 12</div>
+    <div class="q-progress"><div class="q-bar" id="q-bar" style="width:8.33%"></div></div>
+    <div class="q-text" id="q-text"></div>
+    <div class="q-opts" id="q-opts"></div>
+    <div class="q-feedback" id="q-feedback"></div>
+    <button class="q-next" id="q-next" onclick="nextQ()">NEXT QUESTION ></button>
+  `;
+  loadQ();
+}
+
+loadQ();
+</script>
+</body>
+</html>
